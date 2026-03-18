@@ -20,6 +20,7 @@ class AsyncRequest(Request):
         return self._user
 
     @user.setter
+    @user.setter
     def user(self, value):
         """
         Sets the user on the current request. This is necessary to maintain
