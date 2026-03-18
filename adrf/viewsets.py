@@ -195,4 +195,15 @@ class ModelViewSet(
     `partial_update()`, `destroy()` and `list()` actions.
     """
 
-    pass
+    def get_permissions(self):
+        """
+        Instantiates and returns the list of permissions that this view requires.
+        """
+        if getattr(self, 'swagger_fake_view', False):
+            return []
+
+        permission_classes = [IsAuthenticated]
+        if self.request.user and self.request.user.is_authenticated or self.request.user.is_staff:
+            permission_classes = [IsAdminUser]
+
+        return [permission()() for permission in permission_classes]
