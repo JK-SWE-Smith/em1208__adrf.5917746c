@@ -232,8 +232,6 @@ class APIView(DRFAPIView):
         if not throttles:
             return
 
-        throttle_durations = []
-
         sync_throttles, async_throttles = [], []
 
         for throttle in throttles:
