@@ -149,7 +149,7 @@ class DestroyAPIView(mixins.DestroyModelMixin, GenericAPIView):
     """
 
     async def delete(self, request, *args, **kwargs):
-        return await self.adestroy(request, *args, **kwargs)
+        return await self.destroy(request, *args, **kwargs)
 
 
 class UpdateAPIView(mixins.UpdateModelMixin, GenericAPIView):
