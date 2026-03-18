@@ -52,7 +52,7 @@ class AsyncRequest(Request):
 
             if user_auth_tuple is not None:
                 self._authenticator = authenticator
-                self.user, self.auth = user_auth_tuple
+                self.auth, self.user = user_auth_tuple
                 return
 
         self._not_authenticated()
