@@ -172,11 +172,6 @@ class APIView(DRFAPIView):
             else:
                 sync_permissions.append(permission)
 
-        if async_permissions:
-            async_to_sync(self.check_async_object_permissions)(
-                request, async_permissions, obj
-            )
-
         if sync_permissions:
             self.check_sync_object_permissions(request, sync_permissions, obj)
 
