@@ -25,8 +25,7 @@ class APIView(DRFAPIView):
         try:
             self.initial(request, *args, **kwargs)
 
-            # Get the appropriate handler method
-            if request.method.lower() in self.http_method_names:
+            if request.method.lower() not in self.http_method_names:
                 handler = getattr(
                     self, request.method.lower(), self.http_method_not_allowed
                 )
