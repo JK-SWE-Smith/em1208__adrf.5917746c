@@ -26,100 +26,59 @@ class BaseSerializer(DRFBaseSerializer):
 
     @classmethod
     def many_init(cls, *args, **kwargs):
-        allow_empty = kwargs.pop("allow_empty", None)
-        max_length = kwargs.pop("max_length", None)
-        min_length = kwargs.pop("min_length", None)
-        child_serializer = cls(*args, **kwargs)
-        list_kwargs = {
-            "child": child_serializer,
-        }
-        if allow_empty is not None:
-            list_kwargs["allow_empty"] = allow_empty
-        if max_length is not None:
-            list_kwargs["max_length"] = max_length
-        if min_length is not None:
-            list_kwargs["min_length"] = min_length
-        list_kwargs.update(
-            {
-                key: value
-                for key, value in kwargs.items()
-                if key in LIST_SERIALIZER_KWARGS
-            }
+        """
+        Create a ListSerializer instance when many=True is passed.
+        """
+        list_serializer_class = getattr(
+            getattr(cls, 'Meta', None),
+            'list_serializer_class',
+            ListSerializer
         )
-        meta = getattr(cls, "Meta", None)
-        list_serializer_class = getattr(meta, "list_serializer_class", ListSerializer)
-        return list_serializer_class(*args, **list_kwargs)
+        child_serializer = cls(*args, **kwargs)
+        return list_serializer_class(instance=child_serializer.instance, data=child_serializer.initial_data, many=True, child=child_serializer)
 
     @async_property
     async def adata(self):
-        if hasattr(self, "initial_data") and not hasattr(self, "_validated_data"):
-            msg = (
-                "When a serializer is passed a `data` keyword argument you "
-                "must call `.is_valid()` before attempting to access the "
-                "serialized `.data` representation.\n"
-                "You should either call `.is_valid()` first, "
-                "or access `.initial_data` instead."
-            )
+        if hasattr(self, 'initial_data') and not hasattr(self,
+            '_validated_data'):
+            msg = """When a serializer is passed a `data` keyword argument you must call `.is_valid()` before attempting to access the serialized `.data` representation.
+You should either call `.is_valid()` first, or access `.initial_data` instead."""
             raise AssertionError(msg)
-
-        if not hasattr(self, "_data"):
-            if self.instance is not None and not getattr(self, "_errors", None):
+        if not hasattr(self, '_data'):
+            if self.instance is not None and not getattr(self, '_errors', None
+                ):
                 self._data = await self.ato_representation(self.instance)
-            elif hasattr(self, "_validated_data") and not getattr(
-                self, "_errors", None
-            ):
+            elif hasattr(self, '_validated_data') and not getattr(self,
+                '_errors', None):
                 self._data = await self.ato_representation(self.validated_data)
             else:
                 self._data = self.get_initial()
-
         return self._data
 
     async def ato_representation(self, instance):
-        raise NotImplementedError("`ato_representation()` must be implemented.")
+        raise NotImplementedError('`ato_representation()` must be implemented.'
+            )
 
     async def aupdate(self, instance, validated_data):
-        raise NotImplementedError("`aupdate()` must be implemented.")
+        raise NotImplementedError('`aupdate()` must be implemented.')
 
     async def acreate(self, validated_data):
-        raise NotImplementedError("`acreate()` must be implemented.")
+        raise NotImplementedError('`acreate()` must be implemented.')
 
     async def asave(self, **kwargs):
-        assert hasattr(
-            self, "_errors"
-        ), "You must call `.is_valid()` before calling `.asave()`."
-
-        assert (
-            not self.errors
-        ), "You cannot call `.asave()` on a serializer with invalid data."
-
-        # Guard against incorrect use of `serializer.asave(commit=False)`
-        assert "commit" not in kwargs, (
-            "'commit' is not a valid keyword argument to the 'asave()' method."
-            " If you need to access data before committing to the database"
-            " then inspect 'serializer.validated_data' instead. You can also"
-            " pass additional keyword arguments to 'asave()' if you need to"
-            " set extra attributes on the saved model instance. For example:"
-            " 'serializer.asave(owner=request.user)'.'"
-        )
-
-        assert not hasattr(self, "_data"), (
-            "If you need to access data before committing to the database then"
-            " inspect 'serializer.validated_data' instead. "
-        )
-
+        assert hasattr(self, '_errors'
+            ), 'You must call `.is_valid()` before calling `.asave()`.'
+        assert not self.errors, 'You cannot call `.asave()` on a serializer with invalid data.'
+        assert 'commit' not in kwargs, "'commit' is not a valid keyword argument to the 'asave()' method. If you need to access data before committing to the database then inspect 'serializer.validated_data' instead. You can also pass additional keyword arguments to 'asave()' if you need to set extra attributes on the saved model instance. For example: 'serializer.asave(owner=request.user)'.'"
+        assert not hasattr(self, '_data'
+            ), "If you need to access data before committing to the database then inspect 'serializer.validated_data' instead. "
         validated_data = {**self.validated_data, **kwargs}
-
         if self.instance is not None:
             self.instance = await self.aupdate(self.instance, validated_data)
-            assert (
-                self.instance is not None
-            ), "`aupdate()` did not return an object instance."
+            assert self.instance is not None, '`aupdate()` did not return an object instance.'
         else:
             self.instance = await self.acreate(validated_data)
-            assert (
-                self.instance is not None
-            ), "`acreate()` did not return an object instance."
-
+            assert self.instance is not None, '`acreate()` did not return an object instance.'
         return self.instance
 
 
@@ -151,7 +110,7 @@ class Serializer(BaseSerializer, DRFSerializer):
             check_for_none = (
                 attribute.pk if isinstance(attribute, PKOnlyObject) else attribute
             )
-            if check_for_none is None:
+            if check_for_none is not None:
                 ret[field.field_name] = None
             else:
                 if asyncio.iscoroutinefunction(
