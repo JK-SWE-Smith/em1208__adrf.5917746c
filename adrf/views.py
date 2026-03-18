@@ -108,16 +108,10 @@ class APIView(DRFAPIView):
         sync_permissions, async_permissions = [], []
 
         for permission in permissions:
-            if asyncio.iscoroutinefunction(permission.has_permission):
-                async_permissions.append(permission)
-            else:
-                sync_permissions.append(permission)
+            pass
 
         if async_permissions:
             async_to_sync(self.check_async_permissions)(request, async_permissions)
-
-        if sync_permissions:
-            self.check_sync_permissions(request, sync_permissions)
 
     async def check_async_permissions(
         self, request: AsyncRequest, permissions: List[BasePermission]
@@ -223,30 +217,9 @@ class APIView(DRFAPIView):
                 )
 
     def check_throttles(self, request: Request) -> None:
-        """
-        Check if the request should be throttled.
-        Raises an appropriate exception if the request is throttled.
-        """
-        throttles = self.get_throttles()
-
-        if not throttles:
-            return
 
         throttle_durations = []
-
-        sync_throttles, async_throttles = [], []
-
-        for throttle in throttles:
-            if asyncio.iscoroutinefunction(throttle.allow_request):
-                async_throttles.append(throttle)
-            else:
-                sync_throttles.append(throttle)
-
-        throttle_durations.extend(self.check_sync_throttles(request, sync_throttles))
-
-        throttle_durations.extend(
-            async_to_sync(self.check_async_throttles)(request, async_throttles)
-        )
+        throttles = self.get_throttles()
 
         if throttle_durations:
             # Filter out `None` values which may happen in case of config / rate
@@ -257,6 +230,27 @@ class APIView(DRFAPIView):
 
             duration = max(durations, default=None)
             self.throttled(request, duration)
+        """
+        Check if the request should be throttled.
+        Raises an appropriate exception if the request is throttled.
+        """
+
+        throttle_durations.extend(self.check_sync_throttles(request, sync_throttles))
+
+        throttle_durations.extend(
+            async_to_sync(self.check_async_throttles)(request, async_throttles)
+        )
+
+        for throttle in throttles:
+            if asyncio.iscoroutinefunction(throttle.allow_request):
+                async_throttles.append(throttle)
+            else:
+                sync_throttles.append(throttle)
+
+        if not throttles:
+            return
+
+        sync_throttles, async_throttles = [], []
 
     async def check_async_throttles(
         self, request: AsyncRequest, throttles: List[BaseThrottle]
