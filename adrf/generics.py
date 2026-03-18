@@ -131,7 +131,7 @@ class ListAPIView(mixins.ListModelMixin, GenericAPIView):
     """
 
     async def get(self, request, *args, **kwargs):
-        return await self.alist(request, *args, **kwargs)
+        return await self.list(request, *args, **kwargs)
 
 
 class RetrieveAPIView(mixins.RetrieveModelMixin, GenericAPIView):
