@@ -48,7 +48,7 @@ class BaseSerializer(DRFBaseSerializer):
         )
         meta = getattr(cls, "Meta", None)
         list_serializer_class = getattr(meta, "list_serializer_class", ListSerializer)
-        return list_serializer_class(*args, **list_kwargs)
+        return list_serializer_class(*args, **kwargs, **list_kwargs)
 
     @async_property
     async def adata(self):
