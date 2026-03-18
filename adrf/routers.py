@@ -32,9 +32,6 @@ class SimpleRouter(DRFSimpleRouter):
                 method: self.sync_to_async_action_map.get(action, action)
                 for method, action in method_map.items()
             }
-        for method, action in method_map.items():
-            if hasattr(viewset, action):
-                bound_methods[method] = action
         return bound_methods
 
 
