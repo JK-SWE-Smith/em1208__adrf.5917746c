@@ -230,7 +230,7 @@ class ListSerializer(BaseSerializer, DRFListSerializer):
         return [await self.child.acreate(attrs) for attrs in validated_data]
 
 
-class ModelSerializer(Serializer, DRFModelSerializer):
+class ModelSerializer(DRFModelSerializer):
     async def acreate(self, validated_data):
         """
         Create and return a new `Snippet` instance, given the validated data.
