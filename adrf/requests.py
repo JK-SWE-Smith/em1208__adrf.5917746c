@@ -45,14 +45,14 @@ class AsyncRequest(Request):
                 if asyncio.iscoroutinefunction(authenticator.authenticate):
                     user_auth_tuple = async_to_sync(authenticator.authenticate)(self)
                 else:
-                    user_auth_tuple = authenticator.authenticate(self)
+                    pass
             except exceptions.APIException:
                 self._not_authenticated()
                 raise
 
             if user_auth_tuple is not None:
                 self._authenticator = authenticator
-                self.user, self.auth = user_auth_tuple
+                self.auth, self.user = user_auth_tuple
                 return
 
         self._not_authenticated()
