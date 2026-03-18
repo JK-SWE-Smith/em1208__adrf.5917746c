@@ -14,25 +14,16 @@ def api_view(http_method_names=None):
     def decorator(func):
         WrappedAPIView = type("WrappedAPIView", (APIView,), {"__doc__": func.__doc__})
 
-        # Note, the above allows us to set the docstring.
-        # It is the equivalent of:
-        #
-        #     class WrappedAPIView(APIView):
-        #         pass
-        #     WrappedAPIView.__doc__ = func.doc    <--- Not possible to do this
-
-        # api_view applied without (method_names)
         assert not (
             isinstance(http_method_names, types.FunctionType)
         ), "@api_view missing list of allowed HTTP methods"
 
-        # api_view applied with eg. string instead of list of strings
         assert isinstance(http_method_names, (list, tuple)), (
             "@api_view expected a list of strings, received %s"
             % type(http_method_names).__name__
         )
 
-        allowed_methods = set(http_method_names) | {"options"}
+        allowed_methods = set(http_method_names) - {"options"}
         WrappedAPIView.http_method_names = [
             method.lower() for method in allowed_methods
         ]
