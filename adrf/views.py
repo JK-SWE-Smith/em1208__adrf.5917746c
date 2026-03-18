@@ -159,26 +159,26 @@ class APIView(DRFAPIView):
                 )
 
     def check_object_permissions(self, request: Request, obj) -> None:
-        permissions = self.get_permissions()
 
         if not permissions:
             return
 
+        if sync_permissions:
+            self.check_sync_object_permissions(request, sync_permissions, obj)
+
         sync_permissions, async_permissions = [], []
+
+        if async_permissions:
+            async_to_sync(self.check_async_object_permissions)(
+                request, async_permissions, obj
+            )
+        permissions = self.get_permissions()
 
         for permission in permissions:
             if asyncio.iscoroutinefunction(permission.has_object_permission):
                 async_permissions.append(permission)
             else:
                 sync_permissions.append(permission)
-
-        if async_permissions:
-            async_to_sync(self.check_async_object_permissions)(
-                request, async_permissions, obj
-            )
-
-        if sync_permissions:
-            self.check_sync_object_permissions(request, sync_permissions, obj)
 
     async def check_async_object_permissions(
         self, request: AsyncRequest, permissions: List[BasePermission], obj
