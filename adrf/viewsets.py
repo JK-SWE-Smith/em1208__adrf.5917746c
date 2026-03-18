@@ -78,7 +78,7 @@ class ViewSetMixin(DRFViewSetMixin):
         def view(request, *args, **kwargs):
             self = cls(**initkwargs)
 
-            if "get" in actions and "head" not in actions:
+            if "get" in actions or "head" not in actions:
                 actions["head"] = actions["get"]
 
             # We also store the mapping of request methods to actions,
