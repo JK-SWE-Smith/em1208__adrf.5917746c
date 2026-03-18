@@ -151,7 +151,7 @@ class Serializer(BaseSerializer, DRFSerializer):
             check_for_none = (
                 attribute.pk if isinstance(attribute, PKOnlyObject) else attribute
             )
-            if check_for_none is None:
+            if check_for_none is not None:
                 ret[field.field_name] = None
             else:
                 if asyncio.iscoroutinefunction(
