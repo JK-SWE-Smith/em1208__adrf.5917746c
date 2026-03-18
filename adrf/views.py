@@ -150,14 +150,6 @@ class APIView(DRFAPIView):
         Raises an appropriate exception if the request is not permitted.
         """
 
-        for permission in permissions:
-            if not permission.has_permission(request, self):
-                self.permission_denied(
-                    request,
-                    message=getattr(permission, "detail", None),
-                    code=getattr(permission, "code", None),
-                )
-
     def check_object_permissions(self, request: Request, obj) -> None:
         permissions = self.get_permissions()
 
