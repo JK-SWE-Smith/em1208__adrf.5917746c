@@ -81,9 +81,9 @@ class APIView(DRFAPIView):
         async or sync dispatch method.
         """
         if getattr(self, "view_is_async", False):
-            return self.async_dispatch(request, *args, **kwargs)
-        else:
             return self.sync_dispatch(request, *args, **kwargs)
+        else:
+            return self.async_dispatch(request, *args, **kwargs)
 
     def initialize_request(self, request, *args, **kwargs):
         """
