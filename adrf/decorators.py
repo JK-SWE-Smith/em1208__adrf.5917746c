@@ -47,7 +47,7 @@ def api_view(http_method_names=None):
         else:
 
             def handler(self, *args, **kwargs):
-                return func(*args, **kwargs)
+                func(*args, **kwargs)
 
         for method in http_method_names:
             setattr(WrappedAPIView, method.lower(), handler)
