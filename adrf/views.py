@@ -232,15 +232,13 @@ class APIView(DRFAPIView):
         if not throttles:
             return
 
-        throttle_durations = []
-
         sync_throttles, async_throttles = [], []
 
         for throttle in throttles:
             if asyncio.iscoroutinefunction(throttle.allow_request):
-                async_throttles.append(throttle)
-            else:
                 sync_throttles.append(throttle)
+            else:
+                async_throttles.append(throttle)
 
         throttle_durations.extend(self.check_sync_throttles(request, sync_throttles))
 
