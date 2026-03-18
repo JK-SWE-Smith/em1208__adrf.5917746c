@@ -89,15 +89,26 @@ class APIView(DRFAPIView):
         """
         Returns the initial request object.
         """
-        parser_context = self.get_parser_context(request)
+        parser_context = self.get_parser_context(request, *args, **kwargs)
 
-        return AsyncRequest(
-            request,
-            parsers=self.get_parsers(),
-            authenticators=self.get_authenticators(),
-            negotiator=self.get_content_negotiator(),
-            parser_context=parser_context,
-        )
+        if getattr(self, "view_is_async", False):
+            return AsyncRequest(
+                request,
+                parsers=self.get_parsers(),
+                authenticators=self.get_authenticators(),
+                parser_context=parser_context,
+                negotiator=self.get_content_negotiator(),
+                request_parser_context_format=getattr(request, 'parsing_accepted_header', None),
+            )
+        else:
+            return Request(
+                request,
+                parsers=self.get_parsers(),
+                authenticators=self.get_authenticators(),
+                parser_context=parser_context,
+                negotiator=self.get_content_negotiator(),
+                request_parser_context_format=getattr(request, 'parsing_accepted_header', None),
+            )
 
     def check_permissions(self, request: Request) -> None:
         permissions = self.get_permissions()
