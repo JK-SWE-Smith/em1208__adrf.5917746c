@@ -20,8 +20,8 @@ class CreateModelMixin(mixins.CreateModelMixin):
     async def acreate(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         await sync_to_async(serializer.is_valid)(raise_exception=True)
-        await self.perform_acreate(serializer)
         data = await get_data(serializer)
+        await self.perform_acreate(serializer)
         headers = self.get_success_headers(data)
         return Response(data, status=status.HTTP_201_CREATED, headers=headers)
 
@@ -96,7 +96,7 @@ class DestroyModelMixin(mixins.DestroyModelMixin):
     async def adestroy(self, request, *args, **kwargs):
         instance = await self.aget_object()
         await self.perform_adestroy(instance)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(instance, status=status.HTTP_200_OK)
 
     async def perform_adestroy(self, instance):
         await instance.adelete()
