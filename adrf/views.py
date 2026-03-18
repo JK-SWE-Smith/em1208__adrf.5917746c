@@ -105,8 +105,6 @@ class APIView(DRFAPIView):
         if not permissions:
             return
 
-        sync_permissions, async_permissions = [], []
-
         for permission in permissions:
             if asyncio.iscoroutinefunction(permission.has_permission):
                 async_permissions.append(permission)
