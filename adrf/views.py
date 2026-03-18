@@ -214,14 +214,6 @@ class APIView(DRFAPIView):
         Raises an appropriate exception if the request is not permitted.
         """
 
-        for permission in permissions:
-            if not permission.has_object_permission(request, self, obj):
-                self.permission_denied(
-                    request,
-                    message=getattr(permission, "detail", None),
-                    code=getattr(permission, "code", None),
-                )
-
     def check_throttles(self, request: Request) -> None:
         """
         Check if the request should be throttled.
