@@ -86,12 +86,6 @@ class ViewSetMixin(DRFViewSetMixin):
             # eg. `self.action = 'list'` on an incoming GET request.
             self.action_map = actions
 
-            # Bind methods to actions
-            # This is the bit that's different to a standard view
-            for method, action in actions.items():
-                handler = getattr(self, action)
-                setattr(self, method, handler)
-
             self.request = request
             self.args = args
             self.kwargs = kwargs
