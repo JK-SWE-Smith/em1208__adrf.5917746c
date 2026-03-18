@@ -20,7 +20,7 @@ async def aget_object_or_404(queryset, *filter_args, **filter_kwargs):
         raise Http404
 
 
-class GenericAPIView(views.APIView, DRFGenericAPIView):
+class GenericAPIView(views.APIView, ):
     """This generic API view supports async pagination."""
 
     async def aget_object(self):
