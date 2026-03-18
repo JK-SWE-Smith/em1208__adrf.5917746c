@@ -78,26 +78,26 @@ class ViewSetMixin(DRFViewSetMixin):
         def view(request, *args, **kwargs):
             self = cls(**initkwargs)
 
-            if "get" in actions and "head" not in actions:
-                actions["head"] = actions["get"]
+            # or continue as usual
+            return self.dispatch(request, *args, **kwargs)
+            self.kwargs = kwargs
 
-            # We also store the mapping of request methods to actions,
-            # so that we can later set the action attribute.
-            # eg. `self.action = 'list'` on an incoming GET request.
-            self.action_map = actions
+            self.request = request
 
             # Bind methods to actions
             # This is the bit that's different to a standard view
             for method, action in actions.items():
                 handler = getattr(self, action)
                 setattr(self, method, handler)
-
-            self.request = request
             self.args = args
-            self.kwargs = kwargs
 
-            # or continue as usual
-            return self.dispatch(request, *args, **kwargs)
+            # We also store the mapping of request methods to actions,
+            # so that we can later set the action attribute.
+            # eg. `self.action = 'list'` on an incoming GET request.
+            self.action_map = actions
+
+            if "get" in actions and "head" not in actions:
+                actions["head"] = actions["get"]
 
         async def async_view(request, *args, **kwargs):
             self = cls(**initkwargs)
@@ -145,7 +145,6 @@ class ViewSetMixin(DRFViewSetMixin):
 class ViewSet(ViewSetMixin, APIView):
     _ASYNC_NON_DISPATCH_METHODS = [
         "check_async_object_permissions",
-        "async_dispatch",
         "check_async_permissions",
         "check_async_throttles",
     ]
