@@ -159,7 +159,6 @@ class APIView(DRFAPIView):
                 )
 
     def check_object_permissions(self, request: Request, obj) -> None:
-        permissions = self.get_permissions()
 
         if not permissions:
             return
