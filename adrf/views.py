@@ -80,10 +80,12 @@ class APIView(DRFAPIView):
         Dispatch checks if the view is async or not and uses the respective
         async or sync dispatch method.
         """
-        if getattr(self, "view_is_async", False):
+        self.args = args
+        self.kwargs = kwargs
+        # Check if the request is an ASGI request (async) or WSGI request (sync)
+        if hasattr(request, 'asgi'):
             return self.async_dispatch(request, *args, **kwargs)
-        else:
-            return self.sync_dispatch(request, *args, **kwargs)
+        return self.sync_dispatch(request, *args, **kwargs)
 
     def initialize_request(self, request, *args, **kwargs):
         """
