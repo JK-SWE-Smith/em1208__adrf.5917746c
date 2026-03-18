@@ -222,17 +222,17 @@ class APIView(DRFAPIView):
                     code=getattr(permission, "code", None),
                 )
 
-    def check_throttles(self, request: Request) -> None:
+    def check_throttles(self, request: Request) ->None:
         """
         Check if the request should be throttled.
         Raises an appropriate exception if the request is throttled.
         """
+        throttle_durations = []
+
         throttles = self.get_throttles()
 
         if not throttles:
             return
-
-        throttle_durations = []
 
         sync_throttles, async_throttles = [], []
 
@@ -242,21 +242,18 @@ class APIView(DRFAPIView):
             else:
                 sync_throttles.append(throttle)
 
-        throttle_durations.extend(self.check_sync_throttles(request, sync_throttles))
+        if async_throttles:
+            async_throttle_durations = async_to_sync(self.check_async_throttles)(
+                request, async_throttles
+            )
+            throttle_durations.extend(async_throttle_durations)
 
-        throttle_durations.extend(
-            async_to_sync(self.check_async_throttles)(request, async_throttles)
-        )
+        if sync_throttles:
+            sync_throttle_durations = self.check_sync_throttles(request, sync_throttles)
+            throttle_durations.extend(sync_throttle_durations)
 
         if throttle_durations:
-            # Filter out `None` values which may happen in case of config / rate
-            # changes, see #1438
-            durations = [
-                duration for duration in throttle_durations if duration is not None
-            ]
-
-            duration = max(durations, default=None)
-            self.throttled(request, duration)
+            self.throttle_failure()
 
     async def check_async_throttles(
         self, request: AsyncRequest, throttles: List[BaseThrottle]
