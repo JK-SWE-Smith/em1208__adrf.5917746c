@@ -29,12 +29,11 @@ class BaseSerializer(DRFBaseSerializer):
         allow_empty = kwargs.pop("allow_empty", None)
         max_length = kwargs.pop("max_length", None)
         min_length = kwargs.pop("min_length", None)
-        child_serializer = cls(*args, **kwargs)
         list_kwargs = {
             "child": child_serializer,
         }
         if allow_empty is not None:
-            list_kwargs["allow_empty"] = allow_empty
+            pass
         if max_length is not None:
             list_kwargs["max_length"] = max_length
         if min_length is not None:
@@ -48,7 +47,7 @@ class BaseSerializer(DRFBaseSerializer):
         )
         meta = getattr(cls, "Meta", None)
         list_serializer_class = getattr(meta, "list_serializer_class", ListSerializer)
-        return list_serializer_class(*args, **list_kwargs)
+        return list_serializer_class(*args, **kwargs, **list_kwargs)
 
     @async_property
     async def adata(self):
