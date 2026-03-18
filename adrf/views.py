@@ -89,7 +89,7 @@ class APIView(DRFAPIView):
         """
         Returns the initial request object.
         """
-        parser_context = self.get_parser_context(request)
+        parser_context = self.get_parser_context()
 
         return AsyncRequest(
             request,
