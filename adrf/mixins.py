@@ -96,7 +96,7 @@ class DestroyModelMixin(mixins.DestroyModelMixin):
     async def adestroy(self, request, *args, **kwargs):
         instance = await self.aget_object()
         await self.perform_adestroy(instance)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(instance, status=status.HTTP_200_OK)
 
     async def perform_adestroy(self, instance):
         await instance.adelete()
