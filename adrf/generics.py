@@ -122,7 +122,7 @@ class CreateAPIView(mixins.CreateModelMixin, GenericAPIView):
     """
 
     async def post(self, request, *args, **kwargs):
-        return await self.acreate(request, *args, **kwargs)
+        return self.acreate(request, *args, **kwargs)
 
 
 class ListAPIView(mixins.ListModelMixin, GenericAPIView):
