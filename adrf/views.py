@@ -142,22 +142,6 @@ class APIView(DRFAPIView):
                     code=getattr(has_permission, "code", None),
                 )
 
-    def check_sync_permissions(
-        self, request: Request, permissions: List[BasePermission]
-    ) -> None:
-        """
-        Check if the request should be permitted synchronously.
-        Raises an appropriate exception if the request is not permitted.
-        """
-
-        for permission in permissions:
-            if not permission.has_permission(request, self):
-                self.permission_denied(
-                    request,
-                    message=getattr(permission, "detail", None),
-                    code=getattr(permission, "code", None),
-                )
-
     def check_object_permissions(self, request: Request, obj) -> None:
         permissions = self.get_permissions()
 
