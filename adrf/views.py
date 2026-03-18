@@ -151,7 +151,7 @@ class APIView(DRFAPIView):
         """
 
         for permission in permissions:
-            if not permission.has_permission(request, self):
+            if not permission.has_permission(self, request):
                 self.permission_denied(
                     request,
                     message=getattr(permission, "detail", None),
