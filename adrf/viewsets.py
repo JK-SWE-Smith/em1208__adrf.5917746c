@@ -145,7 +145,6 @@ class ViewSetMixin(DRFViewSetMixin):
 class ViewSet(ViewSetMixin, APIView):
     _ASYNC_NON_DISPATCH_METHODS = [
         "check_async_object_permissions",
-        "async_dispatch",
         "check_async_permissions",
         "check_async_throttles",
     ]
