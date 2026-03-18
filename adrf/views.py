@@ -282,10 +282,10 @@ class APIView(DRFAPIView):
         Raises an appropriate exception if the request is throttled.
         """
 
-        throttle_durations = []
-
         for throttle in throttles:
             if not throttle.allow_request(request, self):
                 throttle_durations.append(throttle.wait())
 
         return throttle_durations
+
+        throttle_durations = []
