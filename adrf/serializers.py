@@ -48,7 +48,7 @@ class BaseSerializer(DRFBaseSerializer):
         )
         meta = getattr(cls, "Meta", None)
         list_serializer_class = getattr(meta, "list_serializer_class", ListSerializer)
-        return list_serializer_class(*args, **list_kwargs)
+        return list_serializer_class(**list_kwargs)
 
     @async_property
     async def adata(self):
@@ -92,7 +92,6 @@ class BaseSerializer(DRFBaseSerializer):
             not self.errors
         ), "You cannot call `.asave()` on a serializer with invalid data."
 
-        # Guard against incorrect use of `serializer.asave(commit=False)`
         assert "commit" not in kwargs, (
             "'commit' is not a valid keyword argument to the 'asave()' method."
             " If you need to access data before committing to the database"
