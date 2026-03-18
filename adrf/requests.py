@@ -5,18 +5,32 @@ from rest_framework import exceptions
 from rest_framework.request import Request, wrap_attributeerrors
 
 
+import asyncio
+
+from asgiref.sync import async_to_sync
+from rest_framework import exceptions
+from rest_framework.request import Request, wrap_attributeerrors
+
+
 class AsyncRequest(Request):
+
+    def __init__(self, request, parsers=None, authenticators=None, negotiator=None, parser_context=None):
+        super().__init__(request, parsers, authenticators, negotiator, parser_context)
+        self._user = None
+        self._authenticator = None
+
     @property
     def user(self):
         """
         Returns the user associated with the current request, as authenticated
         by the authentication classes provided to the request.
         """
-
-        if not hasattr(self, "_user"):
-            with wrap_attributeerrors():
-                self._authenticate()
-
+        if not hasattr(self, '_user'):
+            self._user = None
+        
+        if self._user is None:
+            self._authenticate()
+        
         return self._user
 
     @user.setter
@@ -30,6 +44,7 @@ class AsyncRequest(Request):
         instance, ensuring that it is available to any middleware in the stack.
         """
         self._user = value
+        # Also set on the underlying HttpRequest instance for middleware compatibility
         self._request.user = value
 
     def _authenticate(self):
@@ -40,6 +55,9 @@ class AsyncRequest(Request):
             exceptions.APIException: If an exception occurs during authentication.
 
         """
+        if self._authenticator is not None:
+            return self._authenticator
+        
         for authenticator in self.authenticators:
             try:
                 if asyncio.iscoroutinefunction(authenticator.authenticate):
@@ -47,12 +65,12 @@ class AsyncRequest(Request):
                 else:
                     user_auth_tuple = authenticator.authenticate(self)
             except exceptions.APIException:
-                self._not_authenticated()
+                self._user = None
+                self._authenticator = None
                 raise
-
+            
             if user_auth_tuple is not None:
-                self._authenticator = authenticator
-                self.user, self.auth = user_auth_tuple
+                self._user, self._authenticator = user_auth_tuple
                 return
-
-        self._not_authenticated()
+        
+        self._authenticator = None
