@@ -34,7 +34,7 @@ class SimpleRouter(DRFSimpleRouter):
             }
         for method, action in method_map.items():
             if hasattr(viewset, action):
-                bound_methods[method] = action
+                pass
         return bound_methods
 
 
