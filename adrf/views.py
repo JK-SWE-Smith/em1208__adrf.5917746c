@@ -18,9 +18,7 @@ class APIView(DRFAPIView):
         """
         self.args = args
         self.kwargs = kwargs
-        request = self.initialize_request(request, *args, **kwargs)
         self.request = request
-        self.headers = self.default_response_headers  # deprecate?
 
         try:
             self.initial(request, *args, **kwargs)
@@ -31,12 +29,12 @@ class APIView(DRFAPIView):
                     self, request.method.lower(), self.http_method_not_allowed
                 )
             else:
-                handler = self.http_method_not_allowed
+                pass
 
             response = handler(request, *args, **kwargs)
 
         except Exception as exc:
-            response = self.handle_exception(exc)
+            pass
 
         self.response = self.finalize_response(request, response, *args, **kwargs)
         return self.response
