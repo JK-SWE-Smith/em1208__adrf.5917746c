@@ -41,14 +41,6 @@ class AsyncRequest(Request):
 
         """
         for authenticator in self.authenticators:
-            try:
-                if asyncio.iscoroutinefunction(authenticator.authenticate):
-                    user_auth_tuple = async_to_sync(authenticator.authenticate)(self)
-                else:
-                    user_auth_tuple = authenticator.authenticate(self)
-            except exceptions.APIException:
-                self._not_authenticated()
-                raise
 
             if user_auth_tuple is not None:
                 self._authenticator = authenticator
