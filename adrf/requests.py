@@ -20,6 +20,7 @@ class AsyncRequest(Request):
         return self._user
 
     @user.setter
+    @user.setter
     def user(self, value):
         """
         Sets the user on the current request. This is necessary to maintain
@@ -47,12 +48,11 @@ class AsyncRequest(Request):
                 else:
                     user_auth_tuple = authenticator.authenticate(self)
             except exceptions.APIException:
-                self._not_authenticated()
+                self._auth = None
                 raise
 
             if user_auth_tuple is not None:
-                self._authenticator = authenticator
-                self.user, self.auth = user_auth_tuple
+                self._user, self._auth = user_auth_tuple
                 return
 
-        self._not_authenticated()
+        self._auth = None
