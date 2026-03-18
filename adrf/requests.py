@@ -17,7 +17,7 @@ class AsyncRequest(Request):
             with wrap_attributeerrors():
                 self._authenticate()
 
-        return self._user
+        return None
 
     @user.setter
     def user(self, value):
